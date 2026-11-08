@@ -14,33 +14,44 @@ import { recheckBranches } from '../git'
 // Per-pane load token: only the latest load_ for a pane may apply its result.
 const loadSeq = new WeakMap<Pane, number>()
 
-export async function load_(p: Pane) {
+// `commit` runs synchronously right before the new entries are applied, so a
+// navigation swaps path, cursor and listing in the same frame (no cursor jump
+// over the old folder's rows while the new one is still loading).
+export async function load_(p: Pane, target: string = p.path, commit?: () => void) {
   const seq = (loadSeq.get(p) ?? 0) + 1
   loadSeq.set(p, seq)
   const stale = () => loadSeq.get(p) !== seq
-  const cloud = parseCloud(p.path)
-  const arc = parseArchive(p.path)
-  if (isSpecial(p.path) && !cloud && !arc) {
+  const cloud = parseCloud(target)
+  const arc = parseArchive(target)
+  if (isSpecial(target) && !cloud && !arc) {
     // Special views (Drives overview) render their own content; nothing to list.
+    commit?.()
     Object.assign(p, { entries: [], error: null, loading: false })
     return
   }
   p.loading = true
   recheckBranches()
-  if (!cloud && !arc) checkRemote(p)
-  else {
-    p.remote = false
-    remoteFor.delete(p)
+  const remote = () => {
+    if (!cloud && !arc) checkRemote(p)
+    else {
+      p.remote = false
+      remoteFor.delete(p)
+    }
   }
+  if (!commit) remote()
   try {
     const entries = arc
       ? (await invoke<Entry[]>('archive_list', { archive: arc.archive, rel: arc.rel })).map((e) => ({ ...e, path: archivePath(arc.archive, e.path) }))
       : cloud
       ? await invoke<Entry[]>('cloud_list', { id: cloud.id, rel: cloud.rel })
-      : await invoke<Entry[]>('list_dir', { path: p.path })
+      : await invoke<Entry[]>('list_dir', { path: target })
     if (stale()) return
-    if (!cloud && !arc) await markMirrored(p.path, entries)
+    if (!cloud && !arc) await markMirrored(target, entries)
     if (stale()) return
+    if (commit) {
+      commit()
+      remote()
+    }
     p.entries = entries
     p.error = null
     // Drop selections that no longer exist.
@@ -54,6 +65,10 @@ export async function load_(p: Pane) {
     p.cursor = Math.min(p.cursor, Math.max(0, visible(p).length - 1))
   } catch (e) {
     if (stale()) return
+    if (commit) {
+      commit()
+      remote()
+    }
     p.error = String(e)
     p.entries = []
   } finally {
@@ -84,17 +99,21 @@ export const within = (path: string, root: string) =>
 
 export async function go(p: Pane, path: string, opts: { history?: boolean; focus?: string } = {}) {
   if (p.search) stopSearch(p)
-  if (path !== p.path && opts.history !== false) {
-    p.back.push(p.path)
-    p.fwd = []
-  }
-  p.path = path
-  p.filter = ''
-  p.selected.clear()
-  p.cursor = 0
-  p.focusAfterLoad = opts.focus
   if (!isSpecial(path)) bump(path)
-  await load_(p)
+  let committed = false
+  await load_(p, path, () => {
+    committed = true
+    if (path !== p.path && opts.history !== false) {
+      p.back.push(p.path)
+      p.fwd = []
+    }
+    p.path = path
+    p.filter = ''
+    p.selected.clear()
+    p.cursor = 0
+    p.focusAfterLoad = opts.focus
+  })
+  if (!committed) return // superseded by a newer navigation
   syncWatch()
   persist()
 }

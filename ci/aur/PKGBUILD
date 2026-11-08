@@ -1,0 +1,26 @@
+# Maintainer: Stev <xstevflerx at gmail dot com>
+pkgname=morfa-bin
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Fast file manager with built-in file conversion"
+arch=('x86_64')
+url="https://github.com/Stevfler/morfa"
+license=('GPL-3.0-only')
+provides=('morfa')
+conflicts=('morfa')
+depends=('webkit2gtk-4.1' 'gtk3' 'librsvg' 'openssl' 'hicolor-icon-theme' 'libvips' 'poppler-glib')
+optdepends=('libreoffice-fresh: document conversion (docx, xlsx, pptx, pdf)'
+            'pandoc-cli: Markdown and other text formats'
+            'imagemagick: fallback image converter'
+            'ffmpeg: video and audio conversion')
+options=('!strip' '!debug')
+noextract=("morfa-$pkgver.pkg.tar.zst")
+source=("morfa-$pkgver.pkg.tar.zst::$url/releases/download/v$pkgver/morfa-$pkgver-1-x86_64.pkg.tar.zst"
+        "LICENSE::https://raw.githubusercontent.com/Stevfler/morfa/v$pkgver/LICENSE")
+sha256sums=('be487adb1f672699aadfd93437541c207dc8ae14825511135a48063cc3a35a24'
+            '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986')
+
+package() {
+  bsdtar -xf "$srcdir/morfa-$pkgver.pkg.tar.zst" -C "$pkgdir" --exclude '.BUILDINFO' --exclude '.MTREE' --exclude '.PKGINFO'
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
