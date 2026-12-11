@@ -15,17 +15,17 @@ fn opts(format: &str, quality: u8, resize: Option<Resize>, strip: bool) -> Conve
 fn media_routes() {
     let img = s(&["jpg", "png", "webp", "gif"]);
     let a = Avail { image: &img, pdf: false, office: false, pandoc: false, ffmpeg: true };
-    assert_eq!(targets(&s(&["MOV"]), &a), s(&["mp4", "webm", "mkv", "gif", "mp3", "m4a", "ogg", "opus", "flac", "wav"]));
-    assert_eq!(targets(&s(&["mp4"]), &a)[..2], s(&["webm", "mkv"]));
-    assert_eq!(targets(&s(&["oga"]), &a), s(&["mp3", "m4a", "opus", "flac", "wav"]));
-    assert_eq!(targets(&s(&["mp4", "flac"]), &a), s(&["mp3", "m4a", "ogg", "opus", "wav"]));
-    assert_eq!(targets(&s(&["gif"]), &a), s(&["webp", "jpg", "png", "mp4", "webm"]));
+    assert_eq!(targets(&s(&["MOV"]), &a, false), s(&["mp4", "webm", "mkv", "gif", "mp3", "m4a", "ogg", "opus", "flac", "wav"]));
+    assert_eq!(targets(&s(&["mp4"]), &a, false)[..2], s(&["webm", "mkv"]));
+    assert_eq!(targets(&s(&["oga"]), &a, false), s(&["mp3", "m4a", "opus", "flac", "wav"]));
+    assert_eq!(targets(&s(&["mp4", "flac"]), &a, false), s(&["mp3", "m4a", "ogg", "opus", "wav"]));
+    assert_eq!(targets(&s(&["gif"]), &a, false), s(&["webp", "jpg", "png", "mp4", "webm"]));
     assert_eq!(route("mpg", "mp4", &a), Some(Via::Video));
     assert_eq!(routes::norm("MPEG"), "mpg");
     assert!(routes::is_media("m4v") && !routes::is_media("ts") && routes::is_media("wma") && !routes::is_media("gif"));
     let none = Avail { ffmpeg: false, ..a };
-    assert!(targets(&s(&["mp4"]), &none).is_empty());
-    assert_eq!(targets(&s(&["gif"]), &none), s(&["webp", "jpg", "png"]));
+    assert!(targets(&s(&["mp4"]), &none, false).is_empty());
+    assert_eq!(targets(&s(&["gif"]), &none, false), s(&["webp", "jpg", "png"]));
     assert_eq!(routes::missing("mkv", "mp4"), "NO_ENGINE:ffmpeg");
     assert_eq!(routes::missing("gif", "webm"), "NO_ENGINE:ffmpeg");
 }

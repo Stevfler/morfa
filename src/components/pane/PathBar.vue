@@ -30,6 +30,8 @@ const arcCrumbs = computed(() => {
   const parts = a.rel ? a.rel.split('/') : []
   return [{ label: basename(a.archive), path: S.archivePath(a.archive) }, ...parts.map((seg, i) => ({ label: seg, path: S.archivePath(a.archive, parts.slice(0, i + 1).join('/')) }))]
 })
+const virtualCrumbs = computed(() => arc.value ? arcCrumbs.value : cloudCrumbs.value)
+const localCrumbs = computed(() => crumbs(p.path))
 const editing = computed(() => state.editPath && props.active)
 watch(editing, async (v) => {
   if (!v) return
@@ -84,12 +86,13 @@ function pathKey(ev: KeyboardEvent) {
       </div>
     </template>
     <div v-else-if="cloud || arc" class="flex h-7 items-center overflow-hidden rounded-md px-1">
-      <template v-for="(c, k) in (arc ? arcCrumbs : cloudCrumbs)" :key="c.path">
-        <Icon name="chevron-right" v-if="k > 0" class="size-3.5 shrink-0 text-faint" />
+      <template v-for="(c, k) in virtualCrumbs" :key="c.path">
+        <Icon name="chevron-right" v-if="k > 0" class="hidden size-3.5 shrink-0 text-faint @sm:block" />
         <button
-          class="flex shrink-0 items-center gap-1.5 truncate rounded px-1.5 py-0.5 text-[12.5px] transition hover:bg-raised"
-          :class="k === (arc ? arcCrumbs : cloudCrumbs).length - 1 ? 'font-medium text-fg' : 'text-dim'" @click="S.go(p, c.path)"
-        ><Icon v-if="k === 0" :name="arc ? 'file-archive' : 'cloud'" class="size-3.5 text-dim" />{{ c.label }}</button>
+          class="min-w-0 items-center gap-1.5 rounded px-1.5 py-0.5 text-[13px] transition hover:bg-raised"
+          :class="k === virtualCrumbs.length - 1 ? 'flex font-medium text-fg' : 'hidden shrink-0 text-dim @sm:flex'"
+          :title="c.label" @click="S.go(p, c.path)"
+        ><Icon v-if="k === 0" :name="arc ? 'file-archive' : 'cloud'" class="size-3.5 shrink-0 text-dim" /><span class="truncate">{{ c.label }}</span></button>
       </template>
     </div>
     <div v-else-if="S.isSpecial(p.path)" class="flex h-7 cursor-text items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium hover:bg-raised"
@@ -102,12 +105,12 @@ function pathKey(ev: KeyboardEvent) {
       :title="tr('pane.pathTitle', { key: keyLabel('Ctrl+L') })"
       @click.self="state.editPath = true; S.focusPane(S.tab().panes.indexOf(p))"
     >
-      <template v-for="(c, k) in crumbs(p.path)" :key="c.path">
-        <Icon name="chevron-right" v-if="k > 0" class="size-3.5 shrink-0 text-faint" />
+      <template v-for="(c, k) in localCrumbs" :key="c.path">
+        <Icon name="chevron-right" v-if="k > 0" class="hidden size-3.5 shrink-0 text-faint @sm:block" />
         <button
-          class="shrink-0 truncate rounded px-1.5 py-0.5 text-[12.5px] transition hover:bg-raised"
-          :class="[k === crumbs(p.path).length - 1 ? 'font-medium text-fg' : 'text-dim', dropTarget === c.path && 'bg-accent-soft ring-1 ring-accent']"
-          :data-drop="c.path" @click="S.go(p, c.path)"
+          class="min-w-0 truncate rounded px-1.5 py-0.5 text-[13px] transition hover:bg-raised"
+          :class="[k === localCrumbs.length - 1 ? 'font-medium text-fg' : 'hidden shrink-0 text-dim @sm:block', dropTarget === c.path && 'bg-accent-soft ring-1 ring-accent']"
+          :title="c.label" :data-drop="c.path" @click="S.go(p, c.path)"
         >{{ c.label }}</button>
       </template>
       <div class="h-full flex-1" @click="state.editPath = true" />

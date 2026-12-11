@@ -86,6 +86,7 @@ pub fn run() {
             home_dir,
             update_mode,
             open_terminal,
+            open_with,
             watch,
             fsops::create_dir,
             fsops::create_file,

@@ -15,12 +15,12 @@ function sortBy(key: SortKey) {
 </script>
 
 <template>
-  <div class="file-cols grid h-7 shrink-0 items-center px-3 text-[11.5px] text-faint">
+  <div class="file-cols mb-1 grid h-8 shrink-0 items-center gap-2 border-b border-line px-3 text-[12px] font-medium text-dim">
     <button v-for="[k, label] in cols"
-      :key="k" class="flex items-center gap-1 hover:text-fg" :class="k !== 'name' && 'justify-end'" :disabled="searching" @click="sortBy(k)"
+      :key="k" class="flex min-w-0 items-center gap-1 hover:text-fg" :class="k !== 'name' && 'justify-end'" :disabled="searching" @click="sortBy(k)"
     >
-      {{ label }}
-      <Icon name="arrow-down" v-if="p.sort.key === k && !p.filter && !searching" class="size-3 transition" :class="p.sort.asc && 'rotate-180'" />
+      <span class="truncate">{{ label }}</span>
+      <Icon name="arrow-down" v-if="p.sort.key === k && !p.filter && !searching" class="size-3 shrink-0 transition" :class="p.sort.asc && 'rotate-180'" />
     </button>
   </div>
 </template>

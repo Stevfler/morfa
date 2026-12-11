@@ -30,12 +30,12 @@ export function resetConvertCaches() {
   targets.clear()
 }
 /** Output formats valid for every given file (backend intersection, most useful first); cached per extension set. */
-export function targetsFor(paths: string[]): Promise<string[]> {
+export function targetsFor(paths: string[], includeSame = false): Promise<string[]> {
   const exts = [...new Set(paths.map(extOf))].sort()
-  const key = exts.join(',')
+  const key = JSON.stringify([exts, includeSame])
   let p = targets.get(key)
   if (!p) {
-    p = invoke<string[]>('convert_targets', { exts }).catch((e) => (targets.delete(key), Promise.reject(e)))
+    p = invoke<string[]>('convert_targets', { exts, includeSame }).catch((e) => (targets.delete(key), Promise.reject(e)))
     targets.set(key, p)
   }
   return p

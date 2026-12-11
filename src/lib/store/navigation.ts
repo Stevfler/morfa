@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
+import { open as pickPath } from '@tauri-apps/plugin-dialog'
 import { openPath, openUrl, revealItemInDir } from '@tauri-apps/plugin-opener'
-import { parent, save } from '../util'
+import { isMac, isWindows, parent, save } from '../util'
 import { pane, state } from './state'
 import { visible } from './view'
 import { fail, toast } from './toast'
@@ -192,6 +193,16 @@ async function openCloudFile(id: string, rel: string, e: Entry) {
 }
 
 export const reveal = (path: string) => revealItemInDir(path).catch(fail)
+
+export async function openWith(path: string) {
+  try {
+    if (isWindows) return await invoke<void>('open_with', { path })
+    const application = await pickPath({ title: t('pane.menu.openWith'), defaultPath: isMac ? '/Applications' : '/usr/bin' })
+    if (application) await invoke('open_with', { path, application })
+  } catch (e) {
+    fail(e)
+  }
+}
 
 export function refreshAll() {
   for (const t of state.tabs) for (const p of t.panes) if (!p.search) load_(p)

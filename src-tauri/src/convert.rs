@@ -112,8 +112,8 @@ pub async fn convert_caps() -> Caps {
 
 /// Output formats valid for all the given input extensions, most useful first.
 #[tauri::command]
-pub async fn convert_targets(exts: Vec<String>) -> Vec<String> {
-    tauri::async_runtime::spawn_blocking(move || routes::detected(|a| routes::targets(&exts, a))).await.unwrap_or_default()
+pub async fn convert_targets(exts: Vec<String>, include_same: Option<bool>) -> Vec<String> {
+    tauri::async_runtime::spawn_blocking(move || routes::detected(|a| routes::targets(&exts, a, include_same.unwrap_or(false)))).await.unwrap_or_default()
 }
 
 #[tauri::command]

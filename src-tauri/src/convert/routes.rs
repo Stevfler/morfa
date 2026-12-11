@@ -101,9 +101,9 @@ pub fn route(ext: &str, fmt: &str, a: &Avail) -> Option<Via> {
     (a.pandoc && has(&PANDOC_IN, ext) && has(&PANDOC_OUT, fmt)).then_some(Via::Pandoc)
 }
 
-/// `route`, plus same-format image re-encodes (resize, strip, quality), which aren't listed as targets.
+/// `route`, plus same-format image re-encodes (resize, strip, quality).
 pub fn route_or_same(ext: &str, fmt: &str, a: &Avail) -> Option<Via> {
-    route(ext, fmt, a).or_else(|| (ext == fmt && a.image.iter().any(|f| f == fmt)).then_some(Via::Image))
+    route(ext, fmt, a).or_else(|| (ext == fmt && is_image(ext) && a.image.iter().any(|f| f == fmt)).then_some(Via::Image))
 }
 
 fn order(ext: &str, a: &Avail) -> Vec<String> {
@@ -122,15 +122,16 @@ fn order(ext: &str, a: &Avail) -> Vec<String> {
         all.extend(GIF_VIDEO.iter().map(|s| s.to_string()));
     }
     let mut seen = std::collections::HashSet::new();
-    all.retain(|f| seen.insert(f.clone()) && route(ext, f, a).is_some());
+    all.retain(|f| seen.insert(f.clone()));
     all
 }
 
 /// Formats valid for every input, ordered by the first input's preference.
-pub fn targets(exts: &[String], a: &Avail) -> Vec<String> {
+pub fn targets(exts: &[String], a: &Avail, include_same: bool) -> Vec<String> {
     let exts: Vec<String> = exts.iter().map(|e| norm(e)).collect();
     let Some(first) = exts.first() else { return vec![] };
-    order(first, a).into_iter().filter(|f| exts.iter().all(|e| route(e, f, a).is_some())).collect()
+    let can_convert = if include_same { route_or_same } else { route };
+    order(first, a).into_iter().filter(|f| exts.iter().all(|e| can_convert(e, f, a).is_some())).collect()
 }
 
 /// The real, detected availability (detection is cached).

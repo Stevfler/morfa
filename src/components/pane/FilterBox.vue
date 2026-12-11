@@ -11,6 +11,7 @@ const props = defineProps<{ pane: Pane }>()
 const p = props.pane
 
 const searching = computed(() => !!p.search)
+const placeholder = computed(() => searching.value ? t('pane.searchPlaceholder', { name: basename(p.path) || '/' }) : t('pane.filterPlaceholder'))
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 const query = computed({
   get: () => (p.search ? p.search.query : p.filter),
@@ -48,17 +49,19 @@ function filterKey(ev: KeyboardEvent) {
 <template>
   <!-- filter / deep search -->
   <div
-    class="flex h-7 w-36 shrink-0 items-center gap-1.5 rounded-full px-3 transition focus-within:w-56 @2xl:w-60 @2xl:focus-within:w-80"
-    :class="searching ? 'bg-accent-soft/40 ring-1 ring-accent/50' : 'bg-raised focus-within:ring-1 focus-within:ring-accent/50'"
+    class="flex h-7 shrink-0 items-center gap-1 rounded-full px-2 transition focus-within:w-36 @sm:w-36 @sm:gap-1.5 @sm:px-3 @sm:focus-within:w-56 @2xl:w-60 @2xl:focus-within:w-80"
+    :class="[searching ? 'bg-accent-soft/40 ring-1 ring-accent/50' : 'bg-raised focus-within:ring-1 focus-within:ring-accent/50', query || searching ? 'w-24' : 'w-10']"
   >
-    <Icon name="search" v-if="searching" class="size-3.5 shrink-0 text-accent" />
-    <Icon name="filter" v-else class="size-3.5 shrink-0 text-faint" />
-    <input
-      v-model="query" :data-filter="p.id"
-      class="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-faint"
-      :placeholder="searching ? t('pane.searchPlaceholder', { name: basename(p.path) || '/' }) : t('pane.filterPlaceholder')"
-      spellcheck="false" @keydown="filterKey"
-    />
+    <label class="flex min-w-0 flex-1 items-center gap-1.5" :title="placeholder">
+      <Icon name="search" v-if="searching" class="size-3.5 shrink-0 text-accent" />
+      <Icon name="filter" v-else class="size-3.5 shrink-0 text-faint" />
+      <input
+        v-model="query" :data-filter="p.id"
+        class="min-w-0 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-transparent focus:placeholder:text-faint @sm:placeholder:text-faint"
+        :aria-label="placeholder" :placeholder="placeholder"
+        spellcheck="false" @keydown="filterKey"
+      />
+    </label>
     <Icon name="loader" v-if="p.search && !p.search.done" class="size-3.5 shrink-0 animate-spin text-accent" />
     <button v-if="query || searching" class="text-faint hover:text-fg" :aria-label="t('pane.clear')" @click="searching ? S.stopSearch(p) : (p.filter = '')"><Icon name="x" class="size-3.5" /></button>
     <button v-else class="hidden text-faint hover:text-accent @2xl:block" :title="t('pane.searchSubTitle', { key: keyLabel('Ctrl+F') })" @click="S.openSearch(p)"><kbd>{{ keyLabel('Ctrl+F') }}</kbd></button>

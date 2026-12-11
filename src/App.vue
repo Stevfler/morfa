@@ -74,13 +74,13 @@ const tabTitle = (i: number) => {
   <TooltipProvider :delay-duration="400">
     <div v-if="ready" class="flex h-full flex-col">
       <!-- tab strip -->
-      <div class="flex h-11 shrink-0 items-center gap-1 px-3">
+      <div class="flex h-12 shrink-0 items-center gap-1 px-3">
         <div class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
           <button
             v-for="(tab, i) in state.tabs"
             :key="tab.id"
-            class="group flex h-7 max-w-56 shrink-0 items-center gap-2 rounded-md px-3 text-[12.5px] transition"
-            :class="i === state.activeTab ? 'bg-raised text-fg shadow-sm' : 'text-dim hover:bg-raised/60 hover:text-fg'"
+            class="group flex h-8 max-w-56 shrink-0 items-center gap-2 rounded-md px-3 text-[13px] transition"
+            :class="i === state.activeTab ? 'bg-raised font-semibold text-fg shadow-sm' : 'text-dim hover:bg-raised/60 hover:text-fg'"
             @click="state.activeTab = i"
             @mousedown.middle.prevent="closeTab(i)"
           >

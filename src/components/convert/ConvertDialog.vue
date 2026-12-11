@@ -42,7 +42,7 @@ watch(open, async (v) => {
   const forPaths = paths.value
   const [, list] = await Promise.all([
     caps.value ? null : loadCaps().catch(() => null), // banner covers a failure
-    targetsFor(forPaths).catch(() => [] as string[]),
+    targetsFor(forPaths, true).catch(() => [] as string[]),
   ])
   if (forPaths !== paths.value) return
   loading.value = false
@@ -55,7 +55,7 @@ watch(officeEpoch, async () => {
   if (!open.value) return
   const forPaths = paths.value
   loading.value = true
-  const [, list] = await Promise.all([loadCaps().catch(() => null), targetsFor(forPaths).catch(() => [] as string[])])
+  const [, list] = await Promise.all([loadCaps().catch(() => null), targetsFor(forPaths, true).catch(() => [] as string[])])
   if (forPaths !== paths.value) return
   loading.value = false
   targets.value = list

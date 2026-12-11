@@ -1,6 +1,6 @@
 [package]
 name = "morfa-files"
-version = "1.1.1"
+version = "1.1.2"
 edition = "2021"
 license = "GPL-3.0-only"
 repository = "https://github.com/Stevfler/morfa"
@@ -55,7 +55,7 @@ sevenz-rust2 = { version = "0.24.2", default-features = false, features = ["comp
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_System_Threading"] }
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_UI_Shell"] }
 
 [profile.release]
 lto = true

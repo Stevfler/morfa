@@ -28,6 +28,36 @@ fn naming_avoids_collisions() {
 }
 
 #[test]
+fn recompresses_jpeg_without_replacing_source() {
+    let Some(e) = engine::engine().filter(|e| e.formats.iter().any(|f| f == "jpg")) else {
+        return eprintln!("no JPEG encoder; skipping");
+    };
+    let d = tmpdir("same-jpeg");
+    let src = d.join("pic.jpg");
+    let mut make = match e.kind {
+        engine::Kind::Vips => crate::sidecar::command("vips"),
+        engine::Kind::Magick => crate::sidecar::command("magick"),
+        engine::Kind::Convert => crate::sidecar::command("convert"),
+    };
+    if e.kind == engine::Kind::Vips {
+        make.arg("black").arg(&src).args(["300", "200", "--bands", "3"]);
+    } else {
+        make.args(["-size", "300x200", "xc:black"]).arg(&src);
+    }
+    assert!(make.status().unwrap().success());
+    let original = std::fs::read(&src).unwrap();
+    let mut o = opts("jpg", Some(Resize { mode: "max".into(), value: 100 }));
+    o.quality = 45;
+
+    let written = dispatch::convert_one(&src, &o, 0, &|| false, &|_| {}).unwrap();
+
+    assert_eq!(written, [d.join("pic (converted).jpg")]);
+    assert_eq!(imagesize::size(&written[0]).unwrap().width, 100);
+    assert_eq!(std::fs::read(&src).unwrap(), original);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn converts_png_to_webp() {
     let Some(e) = engine::engine() else { return eprintln!("no engine; skipping") };
     assert!(e.formats.contains(&"webp".to_string()), "formats: {:?}", e.formats);

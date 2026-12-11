@@ -16,6 +16,71 @@ fn reap(child: Child) {
     });
 }
 
+#[cfg(windows)]
+#[tauri::command]
+pub async fn open_with(window: tauri::Window, path: String) -> CmdResult<()> {
+    if path.contains('\0') || !Path::new(&path).is_absolute() {
+        return Err("Expected an absolute file path".into());
+    }
+    // Queue the modal dialog outside the WebView's IPC callback.
+    let owner = window.clone();
+    let (send, receive) = tokio::sync::oneshot::channel();
+    window.run_on_main_thread(move || {
+        let _ = send.send(show_open_with(&owner, Path::new(&path)));
+    }).map_err(|e| e.to_string())?;
+    receive.await.map_err(|e| e.to_string())?
+}
+
+#[cfg(windows)]
+fn show_open_with(window: &tauri::Window, path: &Path) -> CmdResult<()> {
+    use std::{os::windows::ffi::OsStrExt, ptr};
+    use windows_sys::Win32::{
+        Foundation::{ERROR_CANCELLED, E_ABORT},
+        UI::Shell::{SHOpenWithDialog, OAIF_EXEC, OPENASINFO},
+    };
+
+    let path: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+    let info = OPENASINFO { pcszFile: path.as_ptr(), pcszClass: ptr::null(), oaifInFlags: OAIF_EXEC };
+    let owner = window.hwnd().map_err(|e| e.to_string())?;
+    // `path` remains valid through the dialog call on the window thread.
+    let result = unsafe { SHOpenWithDialog(owner.0, &info) };
+    let cancelled = (0x8007_0000 | ERROR_CANCELLED) as i32;
+    if result >= 0 || result == cancelled || result == E_ABORT {
+        Ok(())
+    } else {
+        Err(format!("Could not open the application picker (0x{:08X})", result as u32))
+    }
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+pub async fn open_with(path: String, application: String) -> CmdResult<()> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let file = Path::new(&path);
+        let app = Path::new(&application);
+        if !file.is_absolute() || !file.is_file() || !app.is_absolute() {
+            return Err("Expected a local file and application".into());
+        }
+        let launch_error = |e: std::io::Error| format!("Could not open the file with the selected application: {e}");
+        #[cfg(not(target_os = "macos"))]
+        if !app.extension().is_some_and(|ext| ext == "desktop") {
+            return Command::new(app).arg(file).spawn().map(reap).map_err(launch_error);
+        }
+        #[cfg(target_os = "macos")]
+        let output = Command::new("open").arg("-a").arg(app).arg(file).output();
+        #[cfg(not(target_os = "macos"))]
+        let output = Command::new("gio").arg("launch").arg(app).arg(file).output();
+        let output = output.map_err(launch_error)?;
+        if output.status.success() {
+            Ok(())
+        } else {
+            Err(format!("Could not open the file with the selected application: {}", String::from_utf8_lossy(&output.stderr).trim()))
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 pub async fn open_terminal(path: String) -> CmdResult<()> {
     let p = path.clone();

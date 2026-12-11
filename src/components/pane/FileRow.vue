@@ -49,7 +49,7 @@ function sizeCell(e: Entry) {
 
 <template>
   <div
-    class="file-cols absolute inset-x-1 grid cursor-default items-center gap-2 rounded-md px-2 text-[12.5px]"
+    class="file-cols absolute inset-x-1 grid cursor-default items-center gap-2 rounded-md px-2 text-[14px]"
     :style="{ top: `${i * row}px`, height: `${row - 2}px` }"
     :class="[
       p.selected.has(e.path) ? 'bg-accent/25' : i === p.cursor && active ? 'bg-raised' : 'hover:bg-raised/50',
@@ -59,7 +59,7 @@ function sizeCell(e: Entry) {
     ]"
   >
     <div class="flex min-w-0 items-center gap-2.5">
-      <Icon :name="KIND_ICON[kindOf(e)]" class="size-4 shrink-0" :style="{ color: KIND_COLOR[kindOf(e)] }" :tint="e.isDir ? 0.18 : 0" />
+      <Icon :name="KIND_ICON[kindOf(e)]" class="size-[16px] shrink-0" :style="{ color: KIND_COLOR[kindOf(e)] }" :tint="e.isDir ? 0.18 : 0" />
       <input
         v-if="state.renaming === e.path" ref="renameInput" :value="e.name"
         class="h-6 min-w-0 flex-1 rounded border border-accent bg-panel px-1.5 outline-none"
@@ -77,8 +77,8 @@ function sizeCell(e: Entry) {
       <Icon name="link" v-if="e.isSymlink" class="size-3 shrink-0 text-faint" />
       <span v-if="p.search" class="truncate text-[11.5px] text-faint">{{ rel(e) }}</span>
     </div>
-    <span class="text-right tabular-nums text-dim">{{ sizeCell(e) }}</span>
-    <span class="truncate text-right text-dim" :title="fmtDateFull(e.modified)">{{ fmtDate(e.modified) }}</span>
-    <span class="truncate text-right text-faint">{{ e.isDir ? t('pane.kindFolder') : e.ext ? e.ext.toUpperCase() : KIND_LABEL[kindOf(e)] }}</span>
+    <span class="text-right text-[12px] tabular-nums text-dim">{{ sizeCell(e) }}</span>
+    <span class="truncate text-right text-[12px] tabular-nums text-dim" :title="fmtDateFull(e.modified)">{{ fmtDate(e.modified) }}</span>
+    <span class="truncate text-right text-[12px] text-dim">{{ e.isDir ? t('pane.kindFolder') : e.ext ? e.ext.toUpperCase() : KIND_LABEL[kindOf(e)] }}</span>
   </div>
 </template>

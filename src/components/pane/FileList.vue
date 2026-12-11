@@ -14,7 +14,7 @@ const p = props.pane
 const state = S.state
 
 // Row height follows the density setting; all scroll math below reads ROW.value.
-const ROW = computed(() => (settings.density === 'compact' ? 28 : 34))
+const ROW = computed(() => (settings.density === 'compact' ? 28 : 38))
 const list = computed(() => S.visible(p))
 const scroller = ref<HTMLElement>()
 const scrollTop = ref(0)

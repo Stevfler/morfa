@@ -27,17 +27,20 @@ fn s(v: &[&str]) -> Vec<String> {
 fn targets_intersect() {
     let img = s(&["jpg", "png", "webp", "avif"]);
     let all = Avail { image: &img, pdf: true, office: true, pandoc: false, ffmpeg: false };
-    assert_eq!(targets(&s(&["PNG"]), &all), s(&["webp", "jpg", "avif"]));
-    assert_eq!(targets(&s(&["docx"]), &all), s(&["pdf", "odt", "rtf", "txt", "html", "epub"]));
-    assert_eq!(targets(&s(&["docx", "xlsx"]), &all), s(&["pdf", "html"]));
-    assert_eq!(targets(&s(&["pptx", "ods"]), &all), s(&["pdf"]));
-    assert_eq!(targets(&s(&["pdf"]), &all), s(&["png", "jpg", "webp"]));
-    assert_eq!(targets(&s(&["pdf", "jpeg"]), &all), s(&["png", "webp"]));
-    assert!(targets(&s(&["md"]), &all).is_empty());
+    assert_eq!(targets(&s(&["PNG"]), &all, false), s(&["webp", "jpg", "avif"]));
+    assert_eq!(targets(&s(&["JPEG", "jpg"]), &all, true), s(&["webp", "jpg", "png", "avif"]));
+    assert_eq!(targets(&s(&["png", "webp"]), &all, true), s(&["webp", "jpg", "png", "avif"]));
+    assert!(!targets(&s(&["tif"]), &all, true).contains(&"tiff".into()));
+    assert_eq!(targets(&s(&["docx"]), &all, false), s(&["pdf", "odt", "rtf", "txt", "html", "epub"]));
+    assert_eq!(targets(&s(&["docx", "xlsx"]), &all, false), s(&["pdf", "html"]));
+    assert_eq!(targets(&s(&["pptx", "ods"]), &all, false), s(&["pdf"]));
+    assert_eq!(targets(&s(&["pdf"]), &all, false), s(&["png", "jpg", "webp"]));
+    assert_eq!(targets(&s(&["pdf", "jpeg"]), &all, false), s(&["png", "webp"]));
+    assert!(targets(&s(&["md"]), &all, false).is_empty());
     let pd = Avail { pandoc: true, office: false, ..all };
-    assert_eq!(targets(&s(&["markdown"]), &pd), s(&["docx", "odt", "html", "epub", "rst"]));
-    assert!(targets(&s(&["xlsx"]), &pd).is_empty());
-    assert!(targets(&[], &all).is_empty());
+    assert_eq!(targets(&s(&["markdown"]), &pd, false), s(&["docx", "odt", "html", "epub", "rst"]));
+    assert!(targets(&s(&["xlsx"]), &pd, false).is_empty());
+    assert!(targets(&[], &all, false).is_empty());
     assert_eq!(routes::missing("xlsx", "pdf"), "NO_ENGINE:office");
     assert_eq!(routes::missing("md", "docx"), "NO_ENGINE:pandoc");
 }

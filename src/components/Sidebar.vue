@@ -27,20 +27,20 @@ const current = computed(() => pane().path)
 </script>
 
 <template>
-  <aside class="flex w-56 shrink-0 flex-col gap-5 overflow-y-auto px-2 py-2">
+  <aside class="flex w-48 shrink-0 flex-col gap-5 overflow-y-auto px-2 py-2 lg:w-56">
     <section>
-      <h3 class="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-faint">{{ t('sidebar.places') }}</h3>
+      <h3 class="heading">{{ t('sidebar.places') }}</h3>
       <button
         v-for="p in folders" :key="p.path"
         class="item" :class="[current === p.path && 'on', dropTarget === p.path && 'bg-accent-soft ring-1 ring-accent']" :data-drop="p.path"
         @click="go(pane(), p.path)"
       >
-        <Icon :name="ICONS[p.kind]" class="size-4 shrink-0" />{{ p.name }}
+        <Icon :name="ICONS[p.kind]" class="size-4 shrink-0" /><span class="truncate">{{ p.name }}</span>
       </button>
     </section>
 
     <section data-drop-fav>
-      <h3 class="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-faint">{{ t('sidebar.favorites') }}</h3>
+      <h3 class="heading">{{ t('sidebar.favorites') }}</h3>
       <p v-if="!state.bookmarks.length" class="mx-2 rounded-lg bg-raised/50 px-3 py-2.5 text-[11.5px] leading-snug text-faint">
         {{ t('sidebar.favEmpty') }} <kbd>{{ keyLabel('Ctrl+D') }}</kbd>
       </p>
@@ -56,7 +56,7 @@ const current = computed(() => pane().path)
     </section>
 
     <section v-if="recent.length">
-      <h3 class="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-faint">{{ t('sidebar.frequent') }}</h3>
+      <h3 class="heading">{{ t('sidebar.frequent') }}</h3>
       <button v-for="r in recent" :key="r" class="item" :class="current === r && 'on'" :title="r" @click="go(pane(), r)">
         <Icon name="clock" class="size-4 shrink-0" /><span class="truncate">{{ basename(r) || r }}</span>
       </button>
@@ -72,8 +72,11 @@ const current = computed(() => pane().path)
 
 <style scoped>
 @reference '../style.css';
+.heading {
+  @apply px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-dim;
+}
 .item {
-  @apply flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[12.5px] text-dim transition hover:bg-raised hover:text-fg;
+  @apply flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] text-dim transition hover:bg-raised hover:text-fg;
 }
 .item.on {
   @apply bg-accent-soft text-fg;

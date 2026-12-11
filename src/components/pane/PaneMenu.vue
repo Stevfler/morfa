@@ -121,6 +121,7 @@ function openIn(where: 'tab' | 'other') {
         </template>
         <template v-else-if="onItem && cursorEntry">
           <ContextMenuItem class="mi" @select="S.open(p, cursorEntry)"><Icon name="folder-open" />{{ tr('pane.menu.open') }}<span>Enter</span></ContextMenuItem>
+          <ContextMenuItem v-if="!cursorEntry.isDir && !S.isSpecial(cursorEntry.path)" class="mi" @select="S.openWith(cursorEntry.path)"><Icon name="external-link" />{{ tr('pane.menu.openWith') }}</ContextMenuItem>
           <ContextMenuItem v-if="p.search" class="mi" @select="S.open(p, cursorEntry, { reveal: true })"><Icon name="locate" />{{ tr('pane.menu.showInFolder') }}<span>{{ keyLabel('Ctrl+Enter') }}</span></ContextMenuItem>
           <ContextMenuItem class="mi" @select="openIn('tab')"><Icon name="plus" />{{ tr('pane.menu.openNewTab') }}</ContextMenuItem>
           <ContextMenuItem class="mi" @select="openIn('other')"><Icon name="columns" />{{ tr('pane.menu.openOtherPane') }}</ContextMenuItem>
