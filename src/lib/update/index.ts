@@ -48,14 +48,15 @@ export async function checkUpdates(manual = false) {
   upd.phase = 'checking'
   try {
     ;[upd.current, upd.mode] = await Promise.all([getVersion(), invoke<'auto' | 'manual'>('update_mode')])
-    const u = await check({ timeout: 20000 })
+    // Manual installs use the shared release version and notes from the signed installer manifest.
+    const u = await check({ timeout: 20000, target: upd.mode === 'manual' ? 'windows-x86_64' : undefined })
     upd.phase = 'idle'
     if (!u) {
       if (manual) toast({ title: t('update.latest', { version: upd.current }), tone: 'ok' }, 3000)
       return
     }
     if (!manual && load<string>(SKIP_KEY, '') === u.version) return
-    pending = u
+    pending = upd.mode === 'auto' ? u : null
     Object.assign(upd, {
       version: u.version,
       date: u.date ?? '',
