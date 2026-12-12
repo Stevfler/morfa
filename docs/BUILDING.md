@@ -90,7 +90,7 @@ The app checks `https://github.com/Stevfler/morfa/releases/latest/download/lates
 - **Windows (NSIS installer) and AppImage** update in place: the app downloads the new build, checks its signature against `plugins.updater.pubkey` in `tauri.conf.json`, installs it and restarts.
 - **deb / rpm / Arch and macOS** only show the card with a link to the release. The package manager owns those installs. The `update_mode` command decides which mode applies.
 
-Release CI signs the Windows installer and the AppImage (`--config ci/updater.conf.json` turns on `createUpdaterArtifacts`). `ci/github.sh release` then builds `latest.json` from the `*.sig` files and uploads it to the GitHub release. This needs two GitLab CI/CD variables, both *Masked* and *Protected*:
+Release CI publishes an Ubuntu `.deb` and a signed Windows NSIS installer (`--config ci/updater.conf.json` enables `createUpdaterArtifacts`). `ci/github.sh release` builds `latest.json` from the installer signature and uploads it to the GitHub release. Signing needs two GitLab CI/CD variables, both *Masked* and *Protected*:
 
 | Variable | Value |
 |---|---|

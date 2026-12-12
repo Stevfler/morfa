@@ -11,8 +11,8 @@ variables:
   IMAGE_PREFIX: $CI_REGISTRY_IMAGE/builder
 
 # ---------------------------------------------------------------------------
-# Сборочные образы. Пересобираются только при изменении ci/docker/** на основной ветке
-# или вручную (Run pipeline в вебе → play на нужном job'е). Обычный пуш в main их не трогает.
+# Образы Windows и Ubuntu пересобираются при изменении ci/docker/** на main
+# или вручную из пайплайна main.
 # ---------------------------------------------------------------------------
 build-image:
   stage: image
@@ -28,26 +28,14 @@ build-image:
       - NAME: ubuntu-22.04
         DOCKERFILE: debian.Dockerfile
         BASE: ubuntu:22.04
-      - NAME: ubuntu-24.04
-        DOCKERFILE: debian.Dockerfile
-        BASE: ubuntu:24.04
-      - NAME: debian-12
-        DOCKERFILE: debian.Dockerfile
-        BASE: debian:12
-      - NAME: fedora
-        DOCKERFILE: fedora.Dockerfile
-        BASE: fedora:42
-      - NAME: arch
-        DOCKERFILE: arch.Dockerfile
-        BASE: ""
       - NAME: windows
         DOCKERFILE: windows.Dockerfile
         BASE: ""
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
         - ci/docker/**
-    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: manual
       allow_failure: true
   script:
@@ -60,6 +48,7 @@ build-image:
       # BUILDKIT_INLINE_CACHE кладёт кэш слоёв в сам образ, иначе --cache-from ничего не даёт
       # и каждый раз всё собирается с нуля.
       docker build --cache-from "$IMAGE" --build-arg BUILDKIT_INLINE_CACHE=1 $BUILD_ARGS -f "ci/docker/$DOCKERFILE" -t "$IMAGE" ci/docker
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker push "$IMAGE"
 
 # ---------------------------------------------------------------------------
@@ -85,33 +74,12 @@ build-image:
     paths:
       - release/
 
-linux:
+ubuntu:
   extends: .release-build
-  image: $CI_REGISTRY_IMAGE/builder-$NAME:latest
-  parallel:
-    matrix:
-      - NAME: ubuntu-22.04
-        DISTRO: ubuntu22.04
-        BUNDLES: deb
-      - NAME: ubuntu-22.04
-        DISTRO: universal
-        BUNDLES: appimage
-      - NAME: ubuntu-24.04
-        DISTRO: ubuntu24.04
-        BUNDLES: deb
-      - NAME: debian-12
-        DISTRO: debian12
-        BUNDLES: deb
-      - NAME: fedora
-        DISTRO: fedora
-        BUNDLES: rpm
-      - NAME: arch
-        DISTRO: arch
-        BUNDLES: arch
+  image: $CI_REGISTRY_IMAGE/builder-ubuntu-22.04:latest
   variables:
-    # AppImage-тулзы (linuxdeploy) сами являются AppImage: FUSE в контейнере нет.
-    APPIMAGE_EXTRACT_AND_RUN: "1"
-    NO_STRIP: "true"
+    DISTRO: ubuntu22.04
+    BUNDLES: deb
   cache:
     - key: cargo-$DISTRO
       paths: [.cargo/registry, src-tauri/target]
@@ -160,7 +128,7 @@ gitlab-release:
   variables:
     GIT_DEPTH: 0
   needs:
-    - job: linux
+    - job: ubuntu
       artifacts: true
     - job: windows
       artifacts: true
@@ -201,7 +169,7 @@ github-release:
     - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
   needs:
     - job: github-mirror
-    - job: linux
+    - job: ubuntu
       artifacts: true
     - job: windows
       artifacts: true

@@ -5,15 +5,20 @@ FROM rust:1-trixie
 ARG BUN_VERSION=1.4.4
 ARG CARGO_XWIN_VERSION=0.19.2
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       nsis clang lld llvm jq curl unzip ca-certificates git \
       # tauri-cli на Linux ищет appindicator через pkg-config даже при сборке под Windows
       pkg-config libayatana-appindicator3-dev \
   && rm -rf /var/lib/apt/lists/* \
-  # cargo-xwin ищет clang-cl / lld-link / llvm-lib без суффикса версии
-  && for t in clang-cl lld-link llvm-lib llvm-rc llvm-ar; do \
-       [ -e /usr/bin/$t ] || ln -s "$(ls /usr/lib/llvm-*/bin/$t | head -n1)" /usr/bin/$t; \
-     done
+  # clang выбирает режим совместимости с MSVC по имени clang-cl.
+  && (command -v clang-cl || ln -s "$(command -v clang)" /usr/local/bin/clang-cl) \
+  && for tool in lld-link llvm-lib llvm-rc llvm-ar; do \
+       if ! command -v "$tool"; then \
+         set -- /usr/lib/llvm-*/bin/"$tool"; \
+         test -x "$1" && ln -s "$1" "/usr/local/bin/$tool" || exit 1; \
+       fi; \
+     done \
+  && clang-cl --version
 
 RUN rustup target add x86_64-pc-windows-msvc \
   && cargo install --locked cargo-xwin --version ${CARGO_XWIN_VERSION} \

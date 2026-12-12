@@ -114,12 +114,9 @@ Download a package for your system from [Releases](https://github.com/Stevfler/m
 | System | File |
 |---|---|
 | Windows 10/11 | `*_x64-setup.exe` |
-| Ubuntu 22.04 / 24.04, Debian 12 | `*_<distro>_amd64.deb` |
-| Fedora | `*.x86_64.rpm` |
-| Arch Linux | `*.pkg.tar.zst` (`sudo pacman -U …`) |
-| Any Linux | `*.AppImage` |
+| Ubuntu | `*_ubuntu22.04_amd64.deb` |
 
-macOS builds aren't published yet. You can [build from source](docs/BUILDING.md).
+For other platforms, you can [build from source](docs/BUILDING.md).
 
 ## Build from source
 

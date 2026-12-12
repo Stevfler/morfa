@@ -114,12 +114,9 @@ Morfa появилась, потому что у привычных файлов
 | Система | Файл |
 |---|---|
 | Windows 10/11 | `*_x64-setup.exe` |
-| Ubuntu 22.04 / 24.04, Debian 12 | `*_<дистрибутив>_amd64.deb` |
-| Fedora | `*.x86_64.rpm` |
-| Arch Linux | `*.pkg.tar.zst` (`sudo pacman -U …`) |
-| Любой Linux | `*.AppImage` |
+| Ubuntu | `*_ubuntu22.04_amd64.deb` |
 
-Сборки для macOS пока не публикуются, их можно [собрать из исходников](docs/BUILDING.md).
+Для других систем Morfa можно [собрать из исходников](docs/BUILDING.md).
 
 ## Сборка из исходников
 
